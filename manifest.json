@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Tekstikaveri",
+  "version": "0.1.0",
+  "description": "Colours subtitles word by word by their status in your Anki deck (via AnkiConnect). Currently supports Yle Areena.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://areena.yle.fi/*",
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["lib/settings.js", "lib/fi-match.js", "background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tekstikaveri@local",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://areena.yle.fi/*"],
+      "js": ["lib/settings.js", "lib/fi-match.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_title": "Tekstikaveri",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

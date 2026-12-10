@@ -1,0 +1,33 @@
+:root { color-scheme: light dark; }
+body { font: 14px/1.45 system-ui, sans-serif; margin: 0; }
+body.options { max-width: 640px; margin: 32px auto; padding: 0 20px 60px; }
+body.popup { width: 300px; padding: 14px 16px; }
+h1 { font-size: 20px; margin: 0 0 6px; }
+body.popup h1 { font-size: 15px; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+section { border-top: 1px solid rgba(128,128,128,.3); padding: 16px 0; }
+label { display: block; margin: 8px 0; }
+label.inline { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+input[type=text], input[type=password] { display: block; width: 100%; box-sizing: border-box; padding: 6px 8px; margin-top: 4px; font: inherit; }
+input.short { width: 60px; display: inline-block; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(128,128,128,.5); background: transparent; cursor: pointer; }
+button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+button:disabled { opacity: .6; cursor: default; }
+.muted { color: #888; font-size: 13px; }
+.status { margin-top: 8px; font-size: 13px; }
+.status.ok { color: #16a34a; }
+.status.err { color: #dc2626; }
+.banner { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: rgba(220, 38, 38, .12); border: 1px solid rgba(220, 38, 38, .4); }
+.banner[hidden] { display: none; }
+.decklist { max-height: 260px; overflow: auto; }
+.colors { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.colors label { display: flex; gap: 8px; align-items: center; }
+.preview { margin-top: 12px; padding: 14px; background: #111; border-radius: 8px; text-align: center; font-size: 24px; color: #fff; text-shadow: 0 0 3px #000; }
+.preview .ak-unknown { color: var(--ak-unknown); }
+.preview .ak-new { color: var(--ak-new); }
+.preview .ak-young { color: var(--ak-young); }
+.preview .ak-mature { color: var(--ak-mature); }
+.actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; }
+.chip i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(128,128,128,.6); display: inline-block; }

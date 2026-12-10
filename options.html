@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tekstikaveri – Settings</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <h1>Tekstikaveri</h1>
+  <p class="muted">Anki must be open with the <b>AnkiConnect</b> add-on (code <code>2055492159</code>) installed.</p>
+
+  <div id="accessBanner" class="banner" hidden>
+    This extension doesn't have access to Yle Areena and Anki yet, so it can't colour subtitles.
+    <button id="grantAccess" class="primary">Allow access</button>
+  </div>
+
+  <section>
+    <h2>1. Connection</h2>
+    <label>AnkiConnect URL <input id="ankiUrl" type="text"></label>
+    <label>API key <span class="muted">(only if you set one in AnkiConnect)</span> <input id="apiKey" type="password"></label>
+    <button id="loadDecks">Connect &amp; load decks</button>
+    <div id="connStatus" class="status"></div>
+  </section>
+
+  <section>
+    <h2>2. Decks</h2>
+    <p class="muted">Tick the deck(s) holding your Finnish vocabulary. Sub-decks are included.</p>
+    <div id="decks" class="decklist"><span class="muted">Click “Connect &amp; load decks” first.</span></div>
+  </section>
+
+  <section>
+    <h2>3. Fields</h2>
+    <label>Finnish word field(s) <span class="muted">— comma-separated, first one a note has is used; otherwise its first field</span>
+      <input id="wordFields" type="text" list="fieldNames"></label>
+    <label>Meaning field for the hover tooltip <span class="muted">— blank = the note's second field</span>
+      <input id="meaningField" type="text" list="fieldNames"></label>
+    <datalist id="fieldNames"></datalist>
+    <div id="fieldHint" class="muted"></div>
+  </section>
+
+  <section>
+    <h2>4. Colours</h2>
+    <div class="colors">
+      <label><input type="color" id="c-unknown"> Not in deck</label>
+      <label><input type="color" id="c-new"> New (not studied)</label>
+      <label><input type="color" id="c-young"> Young / learning</label>
+      <label><input type="color" id="c-mature"> Mature</label>
+    </div>
+    <label class="inline"><input type="checkbox" id="sameKnown"> Use the same colour for young and mature</label>
+    <label>A review card is “mature” from an interval of <input id="matureDays" type="number" min="1" max="365" class="short"> days</label>
+    <div class="preview" id="preview">
+      <span class="ak-unknown">Mitä</span> <span class="ak-young">sinä</span> <span class="ak-new">teit</span> <span class="ak-mature">eilen</span><span>?</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Behaviour</h2>
+    <label class="inline"><input type="checkbox" id="matchInflections"> Match inflected forms to base words (<i>talossa</i> → <i>talo</i>)</label>
+    <label class="inline"><input type="checkbox" id="skipNames"> Leave names (capitalised mid-sentence) uncoloured</label>
+    <label class="inline"><input type="checkbox" id="showTooltip"> Show the Anki word and meaning on hover</label>
+    <label class="inline"><input type="checkbox" id="pauseOnHover"> Pause the video while the mouse is over the subtitles</label>
+  </section>
+
+  <div class="actions">
+    <button id="save" class="primary">Save &amp; sync from Anki</button>
+    <span id="saveStatus" class="status"></span>
+  </div>
+
+  <script src="lib/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
