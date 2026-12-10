@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Tekstikaveri tests</title>
+<pre id="out"></pre>
+<script>
+  const out = document.getElementById('out');
+  console.log = (...a) => { out.textContent += a.join(' ') + '\n'; };
+</script>
+<script src="../lib/fi-forms.js"></script>
+<script src="../lib/fi-match.js"></script>
+<script src="fi-match.test.js"></script>
+<script src="fi-forms.test.js"></script>

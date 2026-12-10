@@ -68,6 +68,7 @@
           span.dataset.akHead = hit.entry.h;
           if (hit.entry.m) span.dataset.akMeaning = hit.entry.m;
           span.dataset.akHow = hit.how;
+          if (hit.form) span.dataset.akForm = hit.form;
         }
       }
       frag.appendChild(span);
@@ -133,8 +134,15 @@
     head.textContent = span.dataset.akHead || span.textContent.toLocaleLowerCase('fi');
     const meta = document.createElement('div');
     meta.className = 'ak-tip-status ak-' + (status || 'name');
-    meta.textContent = status ? STATUS_LABEL[status] + (span.dataset.akHow === 'exact' || !span.dataset.akHow ? '' : ' · ' + span.dataset.akHow + ' match') : 'Name (not coloured)';
-    tip.append(head, meta);
+    meta.textContent = status ? STATUS_LABEL[status] + (span.dataset.akHow === 'compound' ? ' · compound word' : '') : 'Name (not coloured)';
+    tip.append(head);
+    if (span.dataset.akForm) {
+      const form = document.createElement('div');
+      form.className = 'ak-tip-form';
+      form.textContent = span.dataset.akForm;
+      tip.append(form);
+    }
+    tip.append(meta);
     if (span.dataset.akMeaning) {
       const m = document.createElement('div');
       m.className = 'ak-tip-meaning';

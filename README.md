@@ -9,7 +9,7 @@ A browser extension for Firefox (121+) and Chrome/Edge/Brave that recolours subt
 | Young / learning | amber `#ffd166` | studied, interval < 21 days (incl. learning/relearning) |
 | Mature | green `#6ee7a8` | review interval ≥ 21 days |
 
-All colours, and the mature threshold, are configurable. There's also a "same colour for young and mature" switch. Hover a word to see the Anki headword it matched and its meaning.
+All colours, and the mature threshold, are configurable. There's also a "same colour for young and mature" switch. Hover a word to see the Anki headword it matched, its meaning, and the grammatical form used in the subtitle. For example, *kaupassa* shows **kauppa** · *inessive (in)*, and *puhuivat* shows **puhua** · *past · 3rd person plural (he)*. Forms cover noun cases (singular and plural), verb person/tense/mood, the passive, participles, infinitives, possessive suffixes and clitics like *-kin* and *-ko*. When an ending can be read more than one way, the most likely reading is shown.
 
 ## Setup
 
@@ -59,4 +59,5 @@ If a note has several cards (e.g. both directions), the word gets its most advan
 - `lib/fi-match.js`: Finnish tokenising and matching (no browser APIs, so it's testable)
 - `lib/settings.js`: defaults and storage helpers
 - `options.*`, `popup.*`, `ui.css`: settings page and toolbar popup
-- `test/fi-match.test.js`: matcher tests (`node test/fi-match.test.js`)
+- `lib/fi-forms.js`: turns the matched ending into a grammar label for the tooltip
+- `test/fi-match.test.js`, `test/fi-forms.test.js`: tests (`node test/fi-match.test.js`, `node test/fi-forms.test.js`)
