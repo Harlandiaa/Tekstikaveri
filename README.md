@@ -14,9 +14,9 @@ All colours, and the mature threshold, are configurable. There's also a "same co
 ## Setup
 
 1. **AnkiConnect**: in Anki, go to *Tools → Add-ons → Get Add-ons…*, enter `2055492159`, then restart Anki. Keep Anki open while you watch.
-2. **Load the extension**
+2. **Load the extension**: on this GitHub page click **Code → Download ZIP** and unzip it. Then:
    - **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and select `manifest.json` in this folder. A temporary add-on is removed when Firefox closes; see *Keeping it installed in Firefox* below.
-   - **Chrome / Edge / Brave:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and select this `yle-anki-subs` folder.
+   - **Chrome / Edge / Brave:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json` (the unzipped download of this repository).
 3. The settings page opens automatically. If it shows a red **Allow access** bar (Firefox may install it without site access), click it and accept. Then click **Connect & load decks**. The first time, Anki shows a dialog asking whether to allow the extension; click **Yes**.
 4. Tick your Finnish deck(s) and check the **word field** name (the field holding the Finnish word, e.g. `Front`). The page lists the fields it found in those decks.
 5. Click **Save & sync from Anki**, then open any Areena video with Finnish subtitles turned on.
