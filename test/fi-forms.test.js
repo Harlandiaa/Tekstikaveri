@@ -4,7 +4,7 @@ const F = typeof require !== 'undefined' ? require('../lib/fi-match.js') : globa
 if (typeof require !== 'undefined') require('../lib/fi-forms.js');
 
 const words = ['talo', 'kauppa', 'kirja', 'tietää', 'puhua', 'ottaa', 'tulla', 'mennä', 'juoda', 'haluta',
-  'nainen', 'kieli', 'huone', 'kissa', 'katu', 'pöytä', 'rakastaa', 'sydän', 'olla', 'minä', 'hän', 'ystävä', 'tehdä'];
+  'nainen', 'kieli', 'huone', 'kissa', 'katu', 'pöytä', 'rakastaa', 'sydän', 'olla', 'minä', 'hän', 'ystävä', 'tehdä', 'nähdä'];
 const index = {};
 words.forEach((w) => { index[w] = { s: 'young', h: w, m: '' }; });
 const m = F.buildMatcher(index);
@@ -70,7 +70,15 @@ const expect = {
   sydämestäni: ['sydän', 'elative'],
   ystäväni: ['ystävä', 'possessive: my'],
   teki: ['tehdä', 'past · 3rd person singular'],
-  kirjakaupassa: ['kirja + kauppa', 'inessive']
+  kirjakaupassa: ['kirja + kauppa', 'inessive'],
+  // spoken Finnish
+  nään: ['nähdä', 'spoken form'],
+  näen: ['nähdä', 'present · 1st person singular'],
+  oon: ['olla', 'written: olen'],
+  tuun: ['tulla', 'spoken form'],
+  mennää: ['mennä', 'passive present'],
+  tiiätkö: ['tietää', 'question'],
+  nää: ['nähdä', 'nämä']
 };
 
 let pass = 0, fail = 0;

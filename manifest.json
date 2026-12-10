@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tekstikaveri",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Colours subtitles word by word by their status in your Anki deck (via AnkiConnect). Currently supports Yle Areena.",
   "permissions": ["storage", "alarms"],
   "host_permissions": [
