@@ -67,7 +67,8 @@ async function init() {
   $('matureDays').value = s.matureDays;
   for (const st of STATUSES) $('c-' + st).value = s.colors[st];
   $('sameKnown').checked = s.colors.young.toLowerCase() === s.colors.mature.toLowerCase();
-  for (const k of ['matchInflections', 'skipNames', 'showTooltip', 'pauseOnHover']) $(k).checked = s[k];
+  for (const k of ['matchInflections', 'skipNames', 'showTooltip', 'pauseOnHover', 'youtubeFinnishOnly']) $(k).checked = s[k];
+  for (const site of ['areena', 'youtube']) $('site-' + site).checked = s.sites[site] !== false;
   updatePreview();
   if (s.decks.length && (await updateAccess())) {
     $('decks').textContent = 'Selected: ' + s.decks.join(', ');
@@ -105,7 +106,7 @@ $('grantAccess').addEventListener('click', requestAccess);
 $('loadDecks').addEventListener('click', () => {
   requestAccess().then((ok) => {
     if (ok) loadDecks();
-    else setStatus($('connStatus'), 'The extension needs access to areena.yle.fi and to Anki (127.0.0.1:8765). Click "Allow access" above.', 'err');
+    else setStatus($('connStatus'), 'The extension needs access to the video sites and to Anki (127.0.0.1:8765). Click "Allow access" above.', 'err');
   });
 });
 updateAccess();
@@ -124,7 +125,9 @@ $('save').addEventListener('click', async () => {
     matchInflections: $('matchInflections').checked,
     skipNames: $('skipNames').checked,
     showTooltip: $('showTooltip').checked,
-    pauseOnHover: $('pauseOnHover').checked
+    pauseOnHover: $('pauseOnHover').checked,
+    youtubeFinnishOnly: $('youtubeFinnishOnly').checked,
+    sites: { areena: $('site-areena').checked, youtube: $('site-youtube').checked }
   });
   setStatus($('saveStatus'), 'Saved. Syncing from Anki…');
   const r = await send({ type: 'refresh' });

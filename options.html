@@ -10,7 +10,7 @@
   <p class="muted">Anki must be open with the <b>AnkiConnect</b> add-on (code <code>2055492159</code>) installed.</p>
 
   <div id="accessBanner" class="banner" hidden>
-    This extension doesn't have access to Yle Areena and Anki yet, so it can't colour subtitles.
+    This extension doesn't have access to the video sites and Anki yet, so it can't colour subtitles.
     <button id="grantAccess" class="primary">Allow access</button>
   </div>
 
@@ -54,7 +54,14 @@
   </section>
 
   <section>
-    <h2>5. Behaviour</h2>
+    <h2>5. Sites</h2>
+    <label class="inline"><input type="checkbox" id="site-areena"> Yle Areena</label>
+    <label class="inline"><input type="checkbox" id="site-youtube"> YouTube</label>
+    <label class="inline" style="padding-left:26px"><input type="checkbox" id="youtubeFinnishOnly"> Only colour YouTube captions when they are Finnish</label>
+  </section>
+
+  <section>
+    <h2>6. Behaviour</h2>
     <label class="inline"><input type="checkbox" id="matchInflections"> Match inflected forms to base words (<i>talossa</i> → <i>talo</i>)</label>
     <label class="inline"><input type="checkbox" id="skipNames"> Leave names (capitalised mid-sentence) uncoloured</label>
     <label class="inline"><input type="checkbox" id="showTooltip"> Show the Anki word and meaning on hover</label>

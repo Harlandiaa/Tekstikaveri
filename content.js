@@ -1,9 +1,45 @@
-// Content script for areena.yle.fi: recolours each subtitle word by its Anki status.
-// Areena renders subtitles as DOM rows:
-//   <section data-testid="subtitles-wrapper"> <div aria-live> <div data-testid="subtitle-row">text</div> ...
+// Content script: recolours each subtitle word by its Anki status.
+// Each supported site describes where its subtitle text lives:
+//   rows    - elements whose text is one subtitle line (we replace their children with coloured spans)
+//   wrap    - the subtitle area (for pause-on-hover)
+//   host    - element the tooltip is placed in, so it still shows in fullscreen
+//   video   - the main video element
+//   active  - optional check per row (e.g. only Finnish captions on YouTube)
 (function () {
-  const ROW_SEL = '[data-testid="subtitle-row"]';
-  const WRAP_SEL = '[data-testid="subtitles-wrapper"]';
+  const SITES = [
+    {
+      key: 'areena',
+      test: (h) => h === 'areena.yle.fi',
+      // <section data-testid="subtitles-wrapper"> <div aria-live> <div data-testid="subtitle-row">text</div> ...
+      rows: '[data-testid="subtitle-row"]',
+      wrap: '[data-testid="subtitles-wrapper"]',
+      host: (wrap) => (wrap && wrap.parentElement) || document.body,
+      video: 'video'
+    },
+    {
+      key: 'youtube',
+      test: (h) => /(^|\.)youtube(-nocookie)?\.com$/.test(h),
+      // <div class="caption-window" lang="fi"> <span class="captions-text"> <span class="caption-visual-line">
+      //   <span class="ytp-caption-segment">text</span> ...
+      rows: '.ytp-caption-segment',
+      wrap: '.ytp-caption-window-container',
+      host: () => document.getElementById('movie_player') || document.querySelector('.html5-video-player') || document.body,
+      video: 'video.html5-main-video',
+      // Auto-generated captions carry lang="fi" on the caption window; uploaded ones don't, so
+      // fall back to the language sites/youtube-lang.js reads from the player. Unknown = colour.
+      active: (row) => {
+        if (!settings.youtubeFinnishOnly) return true;
+        const win = row.closest('.caption-window');
+        const lang = (win && win.getAttribute('lang')) || document.documentElement.dataset.tkCaptionLang;
+        return !lang || /^fi\b/i.test(lang);
+      }
+    }
+  ];
+  const SITE = SITES.find((s) => s.test(location.hostname));
+  if (!SITE) return;
+  const ROW_SEL = SITE.rows;
+  const WRAP_SEL = SITE.wrap;
+  const siteOn = () => settings.enabled && settings.sites[SITE.key] !== false;
   const STATUS_LABEL = { unknown: 'Not in deck', new: 'New', young: 'Young / learning', mature: 'Mature' };
 
   let settings = AkSettings.DEFAULTS;
@@ -25,7 +61,7 @@
   function applyColors() {
     const st = document.documentElement.style;
     for (const [k, v] of Object.entries(settings.colors)) st.setProperty('--ak-' + k, v);
-    document.documentElement.classList.toggle('ak-off', !settings.enabled);
+    document.documentElement.classList.toggle('ak-off', !siteOn());
   }
 
   chrome.storage.onChanged.addListener((changes) => {
@@ -48,7 +84,7 @@
     if (!text) return;
     // Already coloured, and the player hasn't replaced our nodes since.
     if (row.dataset.akText === text && ownNodes.has(row.firstChild)) return;
-    if (!settings.enabled) { row.dataset.akText = text; return; }
+    if (!siteOn() || (SITE.active && !SITE.active(row))) { row.dataset.akText = text; return; }
 
     const parts = FiMatch.tokenize(text);
     const frag = document.createDocumentFragment();
@@ -80,7 +116,7 @@
 
   function reprocessAll() {
     document.querySelectorAll(ROW_SEL).forEach((row) => {
-      if (!settings.enabled) {
+      if (!siteOn()) {
         // Restore plain text when switched off
         if (row.querySelector('.ak-w')) row.textContent = row.textContent;
         delete row.dataset.akText;
@@ -105,7 +141,7 @@
         else n.querySelectorAll && n.querySelectorAll(ROW_SEL).forEach((r) => rows.add(r));
       }
     }
-    if (settings.enabled) rows.forEach(renderRow);
+    if (siteOn()) rows.forEach(renderRow);
   });
   observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
@@ -123,10 +159,8 @@
 
   document.addEventListener('mouseover', (e) => {
     const span = e.target.closest && e.target.closest('.ak-w');
-    if (!span || !settings.showTooltip || !settings.enabled) return;
-    const wrap = span.closest(WRAP_SEL);
-    const host = (wrap && wrap.parentElement) || document.body;
-    const tip = getTooltip(host);
+    if (!span || !settings.showTooltip || !siteOn()) return;
+    const tip = getTooltip(SITE.host(span.closest(WRAP_SEL)));
     const status = span.dataset.akStatus;
     tip.replaceChildren();
     const head = document.createElement('div');
@@ -149,10 +183,19 @@
       m.textContent = span.dataset.akMeaning;
       tip.append(m);
     }
+    // Centre above the word. The tooltip is position:fixed, but a player element with a
+    // transform makes "fixed" relative to the player, so measure where it landed and correct.
     const r = span.getBoundingClientRect();
-    tip.style.left = Math.round(r.left + r.width / 2) + 'px';
-    tip.style.top = Math.round(r.top - 8) + 'px';
+    const x = r.left + r.width / 2, y = r.top - 8;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
     tip.classList.add('ak-show');
+    const t = tip.getBoundingClientRect();
+    const dx = x - (t.left + t.width / 2), dy = y - t.bottom;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+      tip.style.left = x + dx + 'px';
+      tip.style.top = y + dy + 'px';
+    }
   });
 
   document.addEventListener('mouseout', (e) => {
@@ -161,10 +204,10 @@
   });
 
   document.addEventListener('mouseover', (e) => {
-    if (!settings.pauseOnHover || !settings.enabled) return;
+    if (!settings.pauseOnHover || !siteOn()) return;
     const wrap = e.target.closest && e.target.closest(WRAP_SEL);
     if (!wrap || !wrap.textContent.trim()) return;
-    const video = document.querySelector('video');
+    const video = document.querySelector(SITE.video) || document.querySelector('video');
     if (video && !video.paused) { video.pause(); pausedByUs = video; }
   });
 

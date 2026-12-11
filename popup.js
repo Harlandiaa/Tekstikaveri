@@ -17,7 +17,7 @@ async function render() {
     : 'Not synced yet.';
   $('error').textContent = akMeta && akMeta.error && (!akMeta.builtAt || akMeta.errorAt > akMeta.builtAt) ? akMeta.error : '';
   const hasAccess = await chrome.permissions.contains({ origins: chrome.runtime.getManifest().host_permissions });
-  if (!hasAccess) $('error').textContent = 'No access to Areena/Anki yet. Open Settings and click "Allow access".';
+  if (!hasAccess) $('error').textContent = 'No access to the video sites / Anki yet. Open Settings and click "Allow access".';
   $('legend').replaceChildren(...Object.entries(LABELS).map(([k, label]) => {
     const el = document.createElement('span');
     el.className = 'chip';

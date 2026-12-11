@@ -1,32 +1,68 @@
 {
   "manifest_version": 3,
   "name": "Tekstikaveri",
-  "version": "0.2.1",
-  "description": "Colours subtitles word by word by their status in your Anki deck (via AnkiConnect). Currently supports Yle Areena.",
-  "permissions": ["storage", "alarms"],
+  "version": "0.3.0",
+  "description": "Colours video subtitles word by word by their status in your Anki deck (via AnkiConnect). Works on Yle Areena and YouTube.",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
   "host_permissions": [
     "https://areena.yle.fi/*",
+    "https://www.youtube.com/*",
+    "https://www.youtube-nocookie.com/*",
     "http://127.0.0.1:8765/*",
     "http://localhost:8765/*"
   ],
   "background": {
     "service_worker": "background.js",
-    "scripts": ["lib/settings.js", "lib/fi-match.js", "background.js"]
+    "scripts": [
+      "lib/settings.js",
+      "lib/fi-match.js",
+      "background.js"
+    ]
   },
   "browser_specific_settings": {
     "gecko": {
       "id": "tekstikaveri@local",
-      "strict_min_version": "121.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "content_scripts": [
     {
-      "matches": ["https://areena.yle.fi/*"],
-      "js": ["lib/settings.js", "lib/fi-forms.js", "lib/fi-match.js", "content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://areena.yle.fi/*",
+        "https://www.youtube.com/*",
+        "https://www.youtube-nocookie.com/*"
+      ],
+      "js": [
+        "lib/settings.js",
+        "lib/fi-forms.js",
+        "lib/fi-match.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_idle",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://www.youtube-nocookie.com/*"
+      ],
+      "js": [
+        "sites/youtube-lang.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "world": "MAIN"
     }
   ],
   "action": {
