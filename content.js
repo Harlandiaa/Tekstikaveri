@@ -40,8 +40,11 @@
   const ROW_SEL = SITE.rows;
   const WRAP_SEL = SITE.wrap;
   const siteOn = () => settings.enabled && settings.sites[SITE.key] !== false;
+  const STATUS_LABEL = { unknown: 'Not in deck', new: 'New', young: 'Young / learning', mature: 'Mature' };
+
   let settings = AkSettings.DEFAULTS;
   let matcher = FiMatch.buildMatcher({});
+  let tooltip = null;
   let pausedByUs = null;
   const ownNodes = new WeakSet();
 
@@ -67,6 +70,15 @@
 
   // ---------- colouring ----------
 
+  function isSentenceStart(parts, i) {
+    for (let k = i - 1; k >= 0; k--) {
+      const p = parts[k];
+      if (p.word) return false;
+      if (/[.!?…:]/.test(p.text)) return true;
+    }
+    return true; // first word in the row
+  }
+
   function renderRow(row) {
     const text = row.textContent;
     if (!text) return;
@@ -74,7 +86,29 @@
     if (row.dataset.akText === text && ownNodes.has(row.firstChild)) return;
     if (!siteOn() || (SITE.active && !SITE.active(row))) { row.dataset.akText = text; return; }
 
-    const frag = TkRender.buildFragment(text, matcher, settings);
+    const parts = FiMatch.tokenize(text);
+    const frag = document.createDocumentFragment();
+    parts.forEach((p, i) => {
+      if (!p.word) { frag.appendChild(document.createTextNode(p.text)); return; }
+      const span = document.createElement('span');
+      span.textContent = p.text;
+      const isName = settings.skipNames && /^\p{Lu}/u.test(p.text) && !isSentenceStart(parts, i);
+      const hit = matcher.match(p.text);
+      if (isName && !hit) {
+        span.className = 'ak-w ak-name';
+      } else {
+        const status = hit ? hit.entry.s : 'unknown';
+        span.className = 'ak-w ak-' + status;
+        span.dataset.akStatus = status;
+        if (hit) {
+          span.dataset.akHead = hit.entry.h;
+          if (hit.entry.m) span.dataset.akMeaning = hit.entry.m;
+          span.dataset.akHow = hit.how;
+          if (hit.form) span.dataset.akForm = hit.form;
+        }
+      }
+      frag.appendChild(span);
+    });
     row.dataset.akText = text;
     ownNodes.add(frag.firstChild);
     row.replaceChildren(frag);
@@ -113,14 +147,60 @@
 
   // ---------- tooltip + pause on hover ----------
 
-  // Tooltip: subtitle words sit inside the player, so the tooltip goes there too (fullscreen).
-  TkRender.installTooltip({
-    getSettings: () => settings,
-    resolveHost: (span) => {
-      if (span.classList.contains('ak-page')) return null; // a web-page word, not a subtitle
-      const wrap = span.closest(WRAP_SEL);
-      return wrap ? SITE.host(wrap) : null;
+  function getTooltip(host) {
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.className = 'ak-tooltip';
     }
+    // Keep it inside the player so it still shows in fullscreen.
+    if (tooltip.parentElement !== host) host.appendChild(tooltip);
+    return tooltip;
+  }
+
+  document.addEventListener('mouseover', (e) => {
+    const span = e.target.closest && e.target.closest('.ak-w');
+    if (!span || !settings.showTooltip || !siteOn()) return;
+    const tip = getTooltip(SITE.host(span.closest(WRAP_SEL)));
+    const status = span.dataset.akStatus;
+    tip.replaceChildren();
+    const head = document.createElement('div');
+    head.className = 'ak-tip-head';
+    head.textContent = span.dataset.akHead || span.textContent.toLocaleLowerCase('fi');
+    const meta = document.createElement('div');
+    meta.className = 'ak-tip-status ak-' + (status || 'name');
+    meta.textContent = status ? STATUS_LABEL[status] + (span.dataset.akHow === 'compound' ? ' · compound word' : '') : 'Name (not coloured)';
+    tip.append(head);
+    if (span.dataset.akForm) {
+      const form = document.createElement('div');
+      form.className = 'ak-tip-form';
+      form.textContent = span.dataset.akForm;
+      tip.append(form);
+    }
+    tip.append(meta);
+    if (span.dataset.akMeaning) {
+      const m = document.createElement('div');
+      m.className = 'ak-tip-meaning';
+      m.textContent = span.dataset.akMeaning;
+      tip.append(m);
+    }
+    // Centre above the word. The tooltip is position:fixed, but a player element with a
+    // transform makes "fixed" relative to the player, so measure where it landed and correct.
+    const r = span.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top - 8;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+    tip.classList.add('ak-show');
+    const t = tip.getBoundingClientRect();
+    const dx = x - (t.left + t.width / 2), dy = y - t.bottom;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+      tip.style.left = x + dx + 'px';
+      tip.style.top = y + dy + 'px';
+    }
+  });
+
+  document.addEventListener('mouseout', (e) => {
+    const span = e.target.closest && e.target.closest('.ak-w');
+    if (span && tooltip && !span.contains(e.relatedTarget)) tooltip.classList.remove('ak-show');
   });
 
   document.addEventListener('mouseover', (e) => {

@@ -2,7 +2,7 @@
 // Chrome runs this as a service worker and loads the helpers here; Firefox runs it as a background
 // page with the helpers already loaded from manifest "background.scripts".
 if (typeof importScripts === 'function' && typeof FiMatch === 'undefined') {
-  importScripts('lib/settings.js', 'lib/fi-match.js', 'lib/inject.js');
+  importScripts('lib/settings.js', 'lib/fi-match.js');
 }
 
 const RANK = FiMatch.RANK;
@@ -135,65 +135,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   return true; // keep the channel open for the async reply
 });
 
-// ---------- web pages: right-click menu ----------
-
-function createMenus() {
-  chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: 'tk-selection', title: 'Colour selected text with Tekstikaveri', contexts: ['selection'] });
-    chrome.contextMenus.create({ id: 'tk-page', title: 'Colour this page with Tekstikaveri', contexts: ['page'] });
-  });
-}
-
-chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (!tab || tab.id === undefined) return;
-  const command = info.menuItemId === 'tk-selection' ? 'selection' : 'page';
-  TkInject.runPageCommand(tab.id, command).catch((e) => console.warn('Tekstikaveri: cannot colour this page:', e.message));
-});
-
-// ---------- web pages: sites coloured automatically ----------
-// The user adds a site from the popup, which asks the browser for access to that site only.
-// Sites without access are skipped.
-
-function originsFor(host) {
-  return ['*://' + host + '/*', '*://*.' + host + '/*'];
-}
-
-async function syncAutoSites() {
-  const s = await AkSettings.getSettings();
-  const matches = [];
-  for (const host of s.autoSites || []) {
-    const origins = originsFor(host);
-    if (await chrome.permissions.contains({ origins })) matches.push(...origins);
-  }
-  try { await chrome.scripting.unregisterContentScripts({ ids: ['tk-auto'] }); } catch (e) { /* none registered */ }
-  if (!matches.length) return;
-  await chrome.scripting.registerContentScripts([{
-    id: 'tk-auto',
-    matches,
-    js: [...TkInject.PAGE_FILES, 'page-auto.js'],
-    css: ['content.css'],
-    runAt: 'document_idle'
-  }]);
-}
-
-chrome.storage.onChanged.addListener((changes) => {
-  if (changes.settings) {
-    const before = (changes.settings.oldValue || {}).autoSites || [];
-    const after = (changes.settings.newValue || {}).autoSites || [];
-    if (before.join() !== after.join()) syncAutoSites();
-  }
-});
-chrome.permissions.onAdded.addListener(syncAutoSites);
-chrome.permissions.onRemoved.addListener(syncAutoSites);
-syncAutoSites(); // every time the background starts (Firefox doesn't keep registrations across restarts)
-
-chrome.runtime.onInstalled.addListener((details) => {
+chrome.runtime.onInstalled.addListener(() => {
   chrome.alarms.create('ak-refresh', { periodInMinutes: 15 });
-  createMenus();
-  if (details.reason === 'install') chrome.runtime.openOptionsPage(); // not on every update
+  chrome.runtime.openOptionsPage();
 });
-chrome.runtime.onStartup.addListener(() => {
-  chrome.alarms.create('ak-refresh', { periodInMinutes: 15 });
-  createMenus();
-});
+chrome.runtime.onStartup.addListener(() => chrome.alarms.create('ak-refresh', { periodInMinutes: 15 }));
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'ak-refresh') buildIndex(); });
