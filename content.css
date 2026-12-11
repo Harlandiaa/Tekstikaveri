@@ -38,3 +38,18 @@ html.ak-off .ak-w { color: inherit !important; cursor: auto; }
 .ak-tip-status.ak-name { color: #a1a1aa; }
 .ak-tip-form { font-size: 13px; color: #c4b5fd; margin-top: 2px; }
 .ak-tip-meaning { margin-top: 4px; color: #d4d4d8; }
+
+/* ---------- web pages: soft highlight instead of text colour (pages are usually light) ---------- */
+:root {
+  --tkp-unknown: #9aa0a6;
+  --tkp-new: #60a5fa;
+  --tkp-young: #ffd166;
+  --tkp-mature: #6ee7a8;
+}
+.ak-w.ak-page { color: inherit !important; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ak-w.ak-page.ak-unknown { background-color: color-mix(in srgb, var(--tkp-unknown) 30%, transparent); }
+.ak-w.ak-page.ak-new     { background-color: color-mix(in srgb, var(--tkp-new) 30%, transparent); }
+.ak-w.ak-page.ak-young   { background-color: color-mix(in srgb, var(--tkp-young) 40%, transparent); }
+.ak-w.ak-page.ak-mature  { background-color: color-mix(in srgb, var(--tkp-mature) 30%, transparent); }
+.ak-w.ak-page.ak-name    { cursor: auto; }
+html.tk-hide-mature .ak-w.ak-page.ak-mature { background-color: transparent; }

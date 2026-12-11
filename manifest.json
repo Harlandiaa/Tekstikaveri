@@ -1,11 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Tekstikaveri",
-  "version": "0.3.0",
-  "description": "Colours video subtitles word by word by their status in your Anki deck (via AnkiConnect). Works on Yle Areena and YouTube.",
+  "version": "0.4.0",
+  "description": "Colours Finnish words in video subtitles and on web pages by their status in your Anki deck (via AnkiConnect). Works on Yle Areena, YouTube and any page you choose.",
   "permissions": [
     "storage",
-    "alarms"
+    "alarms",
+    "activeTab",
+    "scripting",
+    "contextMenus"
   ],
   "host_permissions": [
     "https://areena.yle.fi/*",
@@ -14,11 +17,15 @@
     "http://127.0.0.1:8765/*",
     "http://localhost:8765/*"
   ],
+  "optional_host_permissions": [
+    "*://*/*"
+  ],
   "background": {
     "service_worker": "background.js",
     "scripts": [
       "lib/settings.js",
       "lib/fi-match.js",
+      "lib/inject.js",
       "background.js"
     ]
   },
@@ -44,6 +51,7 @@
         "lib/settings.js",
         "lib/fi-forms.js",
         "lib/fi-match.js",
+        "lib/render.js",
         "content.js"
       ],
       "css": [

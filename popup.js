@@ -42,3 +42,100 @@ $('sync').addEventListener('click', async () => {
 });
 
 render();
+
+// ---------- this page ----------
+
+let tab = null;
+let host = '';
+
+function siteHost(url) {
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) return '';
+    return u.hostname.replace(/^www\./, '');
+  } catch (e) { return ''; }
+}
+
+function showPageState(st) {
+  const btn = $('colourPage');
+  if (st && st.active) {
+    btn.textContent = 'Remove colours';
+    btn.dataset.action = 'remove';
+    const s = st.stats;
+    $('pageStats').replaceChildren();
+    if (s && s.total) {
+      const big = document.createElement('div');
+      big.className = 'big';
+      big.textContent = s.knownPct + '% known';
+      const small = document.createElement('div');
+      small.className = 'muted';
+      small.textContent = s.inDeckPct + '% in your deck · ' + s.total.toLocaleString() + ' words coloured';
+      $('pageStats').append(big, small);
+    } else {
+      $('pageStats').textContent = 'No Finnish words found to colour.';
+    }
+  } else {
+    btn.textContent = 'Colour this page';
+    btn.dataset.action = 'page';
+    $('pageStats').textContent = '';
+  }
+}
+
+async function initPage() {
+  [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  host = tab ? siteHost(tab.url) : '';
+  if (!tab || !host) {
+    $('colourPage').disabled = true;
+    $('autoRow').hidden = true;
+    $('pageNote').textContent = 'This page can’t be coloured (browser pages and the add-on store are off-limits to extensions).';
+    return;
+  }
+  $('autoLabel').textContent = 'Always colour ' + host;
+  const s = await AkSettings.getSettings();
+  const origins = ['*://' + host + '/*', '*://*.' + host + '/*'];
+  $('autoSite').checked = (s.autoSites || []).includes(host) && (await chrome.permissions.contains({ origins }));
+  try {
+    showPageState(await TkInject.runPageCommand(tab.id, 'state'));
+  } catch (e) {
+    $('colourPage').disabled = true;
+    $('autoRow').hidden = true;
+    $('pageNote').textContent = 'This page can’t be coloured (' + e.message + ').';
+  }
+}
+
+$('colourPage').addEventListener('click', async () => {
+  const btn = $('colourPage');
+  const action = btn.dataset.action || 'page';
+  btn.disabled = true;
+  btn.textContent = action === 'remove' ? 'Removing…' : 'Colouring…';
+  try {
+    showPageState(await TkInject.runPageCommand(tab.id, action));
+  } catch (e) {
+    $('pageNote').textContent = 'Couldn’t colour this page: ' + e.message;
+  }
+  btn.disabled = false;
+});
+
+async function setAutoSite(on) {
+  const s = await AkSettings.getSettings();
+  const list = new Set(s.autoSites || []);
+  on ? list.add(host) : list.delete(host);
+  await AkSettings.saveSettings({ autoSites: [...list] });
+}
+
+$('autoSite').addEventListener('change', () => {
+  const on = $('autoSite').checked;
+  if (!on) { setAutoSite(false); $('pageNote').textContent = ''; return; }
+  const origins = ['*://' + host + '/*', '*://*.' + host + '/*'];
+  // The permission request must start straight away in the click, before anything is awaited.
+  // Firefox may close this popup while asking, so the site is saved too; the background only
+  // colours sites the browser has actually given access to.
+  const ask = chrome.permissions.request({ origins });
+  const saved = setAutoSite(true);
+  Promise.all([ask, saved]).then(([granted]) => {
+    if (!granted) { $('autoSite').checked = false; setAutoSite(false); return; }
+    $('pageNote').textContent = 'Pages on ' + host + ' will be coloured when they load.';
+  }).catch(() => { $('autoSite').checked = false; setAutoSite(false); });
+});
+
+initPage();

@@ -31,3 +31,13 @@ button:disabled { opacity: .6; cursor: default; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 12px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; }
 .chip i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(128,128,128,.6); display: inline-block; }
+.page-box { margin-top: 12px; padding-top: 10px; }
+.page-box h2 { font-size: 13px; margin-bottom: 4px; }
+.page-stats { margin-top: 8px; }
+.page-stats .big { font-size: 20px; font-weight: 600; }
+h3 { font-size: 14px; margin: 14px 0 2px; }
+.page-preview { margin-top: 12px; padding: 14px; background: #fff; color: #1f2937; border: 1px solid rgba(128,128,128,.3); border-radius: 8px; font: 18px/1.6 Georgia, serif; }
+.page-preview.hide-mature .ak-w.ak-page.ak-mature { background-color: transparent; }
+.site-list { padding-left: 18px; }
+.site-list li { margin: 4px 0; }
+.site-list button { padding: 2px 8px; font-size: 12px; margin-left: 6px; }

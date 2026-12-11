@@ -11,6 +11,39 @@ function setStatus(el, text, kind) {
   el.className = 'status ' + (kind || '');
 }
 
+function updatePagePreview() {
+  const p = $('pagePreview');
+  for (const s of STATUSES) p.style.setProperty('--tkp-' + s, $('pc-' + s).value);
+  p.classList.toggle('hide-mature', $('pageHideMature').checked);
+}
+
+async function renderAutoSites() {
+  const s = await AkSettings.getSettings();
+  const ul = $('autoSites');
+  ul.replaceChildren();
+  if (!s.autoSites.length) {
+    const li = document.createElement('li');
+    li.className = 'muted';
+    li.textContent = 'None yet.';
+    ul.append(li);
+    return;
+  }
+  for (const host of s.autoSites) {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.textContent = 'Remove';
+    btn.addEventListener('click', async () => {
+      const cur = await AkSettings.getSettings();
+      await AkSettings.saveSettings({ autoSites: cur.autoSites.filter((x) => x !== host) });
+      // Give the site access back too; nothing else needs it.
+      chrome.permissions.remove({ origins: ['*://' + host + '/*', '*://*.' + host + '/*'] }).catch(() => {});
+      renderAutoSites();
+    });
+    li.append(host + ' ', btn);
+    ul.append(li);
+  }
+}
+
 function updatePreview() {
   const p = $('preview');
   for (const s of STATUSES) p.style.setProperty('--ak-' + s, $('c-' + s).value);
@@ -66,6 +99,10 @@ async function init() {
   $('meaningField').value = s.meaningField;
   $('matureDays').value = s.matureDays;
   for (const st of STATUSES) $('c-' + st).value = s.colors[st];
+  for (const st of STATUSES) $('pc-' + st).value = s.pageColors[st];
+  $('pageHideMature').checked = s.pageHideMature;
+  updatePagePreview();
+  renderAutoSites();
   $('sameKnown').checked = s.colors.young.toLowerCase() === s.colors.mature.toLowerCase();
   for (const k of ['matchInflections', 'skipNames', 'showTooltip', 'pauseOnHover', 'youtubeFinnishOnly']) $(k).checked = s[k];
   for (const site of ['areena', 'youtube']) $('site-' + site).checked = s.sites[site] !== false;
@@ -75,6 +112,9 @@ async function init() {
     loadDecks();
   }
 }
+
+for (const st of STATUSES) $('pc-' + st).addEventListener('input', updatePagePreview);
+$('pageHideMature').addEventListener('change', updatePagePreview);
 
 for (const st of STATUSES) {
   $('c-' + st).addEventListener('input', () => {
@@ -114,6 +154,8 @@ updateAccess();
 $('save').addEventListener('click', async () => {
   const colors = {};
   for (const st of STATUSES) colors[st] = $('c-' + st).value;
+  const pageColors = {};
+  for (const st of STATUSES) pageColors[st] = $('pc-' + st).value;
   await AkSettings.saveSettings({
     ankiUrl: $('ankiUrl').value.trim(),
     apiKey: $('apiKey').value,
@@ -127,7 +169,9 @@ $('save').addEventListener('click', async () => {
     showTooltip: $('showTooltip').checked,
     pauseOnHover: $('pauseOnHover').checked,
     youtubeFinnishOnly: $('youtubeFinnishOnly').checked,
-    sites: { areena: $('site-areena').checked, youtube: $('site-youtube').checked }
+    sites: { areena: $('site-areena').checked, youtube: $('site-youtube').checked },
+    pageColors,
+    pageHideMature: $('pageHideMature').checked
   });
   setStatus($('saveStatus'), 'Saved. Syncing from Anki…');
   const r = await send({ type: 'refresh' });

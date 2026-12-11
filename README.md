@@ -1,6 +1,6 @@
 # Tekstikaveri
 
-A browser extension for Firefox (128+) and Chrome/Edge/Brave that recolours subtitles word by word, based on each word's status in your Anki deck. It works on **Yle Areena** and **YouTube** (including YouTube videos embedded on other sites).
+A browser extension for Firefox (128+) and Chrome/Edge/Brave that colours Finnish words by their status in your Anki deck: in video subtitles on **Yle Areena** and **YouTube** (including YouTube videos embedded on other sites), and on **any web page** you choose.
 
 | Status | Default colour | Meaning |
 |---|---|---|
@@ -35,6 +35,16 @@ Regular Firefox only keeps add-ons signed by Mozilla. To keep this one across re
 - **Yle Areena**: turn on Finnish subtitles (*Tekstitykset*) in the player.
 - **YouTube**: turn on captions (**CC**) and pick **Finnish** in the player's settings. This can be uploaded Finnish subtitles, auto-generated Finnish, or *Auto-translate → Finnish*. By default the extension only colours captions when they are Finnish, so English or other captions stay as they are. You can change this, or switch either site off, under **Sites** in the settings.
 
+## Web pages
+
+- **Colour a page:** click the Tekstikaveri icon in the toolbar → **Colour this page**. The popup then shows how much of the page you know, e.g. *72% known · 85% in your deck · 340 words coloured*. Click **Remove colours** to put the page back exactly as it was.
+- **Colour just some text:** select it, right-click → **Colour selected text with Tekstikaveri**.
+- **Always colour a site:** in the popup, tick **Always colour *site*** (e.g. yle.fi). The browser asks once for access to that site only. Remove sites under **Web pages** in the settings.
+
+Only the main article text is coloured (the page's `<main>`/`<article>` if it has one). Links, buttons, menus, footers, forms and code are left alone, and text that loads later (e.g. "load more") is coloured as it appears. Pages usually have a light background, so words get a soft highlight instead of a text colour. The highlight colours are separate from the subtitle colours and can be changed in the settings. By default mature words aren't highlighted, to keep pages easy to read.
+
+Colouring a page uses the browser's "active tab" access: the extension only touches a page when you click, and doesn't need access to every website.
+
 ## How word matching works
 
 Finnish inflects heavily, so exact matching would leave most words grey. The extension:
@@ -60,7 +70,10 @@ If a note has several cards (e.g. both directions), the word gets its most advan
 
 - `manifest.json`: extension manifest (MV3)
 - `background.js`: AnkiConnect client; builds the word → status index
-- `content.js` / `content.css`: recolour subtitles, tooltip, optional pause-on-hover; per-site settings in `SITES`
+- `content.js` / `content.css`: recolour subtitles, optional pause-on-hover; per-site settings in `SITES`. `content.css` also holds the web page highlight styles
+- `page.js`: colours web pages / selected text (`TkPage.colour`, `remove`, `state`); `page-auto.js` runs it on always-coloured sites
+- `lib/render.js`: builds the coloured word spans and the hover tooltip (shared by subtitles and pages)
+- `lib/inject.js`: injects `page.js` into the current tab from the popup or right-click menu
 - `sites/youtube-lang.js`: runs in YouTube's page to read which caption language is showing
 - `lib/fi-match.js`: Finnish tokenising and matching (no browser APIs, so it's testable)
 - `lib/settings.js`: defaults and storage helpers
